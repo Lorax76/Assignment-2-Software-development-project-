@@ -1,41 +1,41 @@
-from add_requisition import add_requisition
+from add_requisition import all_requisitions
 
-def requisition_approval(requisition):
-    status = "Pending"
-    total = requisition["total"]
-    staff_id = requisition["staff_id"]
-    req_id = requisition["req_id"]
+def manager_response():
 
-    if total < 500:
-        status = "Approved"
-        approval_ref = staff_id + str(req_id)[-3:]
-    else:
-        approval_ref = "N/A"
+    pending = [req for req in all_requisitions if req.status == "Pending"]
 
-    requisition["status"] = status
-    requisition["approval_ref"] = approval_ref
+    if len(pending) == 0:
+        print("\nNo pending requisitions. No manager decision required.")
+        return
 
-    print("Total: $", total)
-    print("Status:", status)
-    print("Approval Reference Number:", approval_ref)
+    print("\nThere are pending requisitions. Manager decision required.")
 
+    for req in pending:
 
-def display_requisitions(requisition):
-    print("\nPrinting requisitions:")
-    print("Date:", requisition["date"])
-    print("Requisition ID:", requisition["req_id"])
-    print("Staff ID:", requisition["staff_id"])
-    print("Staff Name:", requisition["staff_name"])
-    print("Total $", requisition["total"])
-    print("Status:", requisition["status"])
-    print("Approval Reference Number:", requisition["approval_ref"])
+        print("\nDate:", req.date)
+        print("Requisition ID:", req.req_id)
+        print("Staff ID:", req.staff_id)
+        print("Staff Name:", req.staff_name)
+        print("Total: $" + str(req.total))
+        print("Status:", req.status)
 
+        choice = input(
+            "\nApprove (A), Not Approve (N), Leave Pending (P): "
+        ).upper()
 
-# Run all tasks
-data = add_requisition()
-requisition_approval(data)
-display_requisitions(data)
+        if choice == "A":
+            req.status = "Approved"
+            req.approval_ref = req.staff_id + str(req.req_id)
 
+        elif choice == "N":
+            req.status = "Not Approved"
 
+        elif choice == "P":
+            pass
+
+        else:
+            print("Invalid choice. Status remains Pending.")
 
 
+if __name__ == "__main__":
+    manager_response()
